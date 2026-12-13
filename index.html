@@ -412,6 +412,7 @@ body.open #mus{display:grid}
 
 <style>
 #rs{padding:30px 0 50px}
+.form[hidden]{display:none}
 .form{background:rgba(255,250,240,.92);border:1px solid #d8b56a;border-radius:18px;padding:24px 20px;box-shadow:0 6px 18px rgba(122,31,43,.1)}
 .form label{display:block;font-size:16px;color:var(--mr);margin:0 0 4px}
 .form input,.form textarea,.form select{width:100%;font:16px "Tiro Devanagari Hindi",serif;padding:10px 12px;border:1px solid #d3b06a;border-radius:10px;background:#fffdf6;color:var(--ink);margin-bottom:16px}
@@ -425,6 +426,13 @@ body.open #mus{display:grid}
 .yn input:focus-visible+label{outline:3px solid var(--gd2)}
 #rsErr{color:#b3261e;font-size:15px;min-height:22px;margin:-6px 0 8px}
 .form .btn{width:100%}
+.form .btn[disabled]{opacity:.7;cursor:wait}
+.thx{background:rgba(255,250,240,.95);border:1px solid #d8b56a;border-radius:18px;padding:28px 20px;text-align:center;box-shadow:0 6px 18px rgba(122,31,43,.1)}
+.thx[hidden]{display:none}
+.thx svg{width:34px;height:34px;color:var(--mr)}
+.thx h3{margin:4px 0 2px;font:700 30px/1.3 Amita,serif;color:var(--mr)}
+.thx p{margin:0;font-size:17.5px}
+#again{margin-top:16px;min-height:44px;padding:8px 20px;border-radius:24px;border:1px solid var(--mr);background:transparent;color:var(--mr);font:16px "Tiro Devanagari Hindi",serif;cursor:pointer}
 </style>
 <section id="rs">
  <div class="wrap">
@@ -448,9 +456,16 @@ body.open #mus{display:grid}
    <label for="rM">वर-वधू के लिए आशीर्वाद / शुभकामना संदेश</label>
    <textarea id="rM" rows="3" placeholder="आपका संदेश"></textarea>
    <div id="rsErr" role="alert"></div>
-   <a id="rsB" class="btn" href="#" target="_blank" rel="noopener">
-    <svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2zm5.3 14.1c-.2.6-1.3 1.2-1.8 1.2-.5.1-1 .2-3.3-.7-2.8-1.1-4.5-3.9-4.7-4.1-.1-.2-1.1-1.5-1.1-2.8s.7-2 1-2.3c.2-.3.5-.3.7-.3h.5c.2 0 .4 0 .6.5l.8 2c.1.2.1.3 0 .5l-.4.5c-.1.2-.3.3-.1.6.2.3.7 1.2 1.6 1.9 1.1 1 2 1.3 2.3 1.4.3.1.4.1.6-.1l.8-1c.2-.3.4-.2.6-.1l1.9.9c.3.1.5.2.5.3.1.2.1.7-.1 1.4z"/></svg>WhatsApp पर भेजें</a>
-  </form>
+   <button id="rsB" class="btn" type="submit">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 2L11 13"/><path d="M22 2l-7 20-4-9-9-4 20-7z"/></svg><span>उत्तर भेजें</span></button>
+ </form>
+  <div class="thx" id="thx" hidden>
+   <svg viewBox="0 0 24 24" aria-hidden="true"><use href="#heartI"/></svg>
+   <h3>धन्यवाद!</h3>
+   <p>आपका उत्तर हमें मिल गया है।</p>
+   <p id="thx2"></p>
+   <button id="again" type="button">एक और उत्तर भेजें</button>
+  </div>
  </div>
 </section>
 
@@ -490,7 +505,7 @@ footer svg{width:18px;height:18px;color:var(--mr);vertical-align:-2px;margin:0 6
 <script>
 {
 /* ---------- settings ---------- */
-const RSVP_NO = '918530509497';
+const GFORM = 'https://docs.google.com/forms/d/e/1FAIpQLScVFrsmOBrBQh8V8ssqJE0AJzATowBp0aEbrcGFfn66iw6mKQ/formResponse';
 const WED = new Date('2027-01-27T11:30:00+05:30');
 
 /* ---------- gate ---------- */
@@ -657,22 +672,29 @@ el('days').innerHTML = days.map(x => `<div class="day rv"><div class="rib">${x.d
 
 /* ---------- RSVP ---------- */
 el('rC').innerHTML = Array.from({length:4}, (_, i) => `<option>${i+1}</option>`).join('');
-const rsB = el('rsB');
-function msg(){
-  const n = el('rN').value.trim(), yn = document.querySelector('input[name=yn]:checked').value;
-  const c = el('rC').value, m = el('rM').value.trim();
-  let t = `॥ हार्दिक एवं प्रतिक्षा – शुभ विवाह ॥\nनाम: ${n}\nआगमन: ${yn}`;
-  if (!el('y4').checked) t += `\nसदस्य: ${c}`;
-  if (m) t += `\nसंदेश: ${m}`;
-  return t;
-}
-function upd(){ el('cntW').hidden = el('y4').checked; rsB.href = `https://wa.me/${RSVP_NO}?text=${encodeURIComponent(msg())}`; }
-el('rf').addEventListener('input', upd); el('rf').addEventListener('change', upd); upd();
-el('rf').addEventListener('submit', e => e.preventDefault());
-rsB.addEventListener('click', e => {
-  if (!el('rN').value.trim()){ e.preventDefault(); el('rsErr').textContent = 'कृपया अपना नाम लिखें'; el('rN').focus(); return; }
-  el('rsErr').textContent = ''; upd();
+const rsB = el('rsB'), rf = el('rf'), thx = el('thx');
+function upd(){ el('cntW').hidden = el('y4').checked; }
+rf.addEventListener('change', upd); upd();
+rf.addEventListener('submit', e => {
+  e.preventDefault();
+  const n = el('rN').value.trim();
+  if (!n){ el('rsErr').textContent = 'कृपया अपना नाम लिखें'; el('rN').focus(); return; }
+  const day = document.querySelector('input[name=yn]:checked').value, no = el('y4').checked;
+  const body = new URLSearchParams();
+  body.append('entry.1504470313', n);
+  body.append('entry.1327164177', day);
+  body.append('entry.1601603767', no ? '' : el('rC').value);
+  body.append('entry.1556676671', el('rM').value.trim());
+  el('rsErr').textContent = ''; rsB.disabled = true; rsB.querySelector('span').textContent = 'भेजा जा रहा है…';
+  fetch(GFORM, {method:'POST', mode:'no-cors', body})
+    .then(() => {
+      el('thx2').textContent = no ? 'आपके आशीर्वाद के लिए हृदय से आभार।' : 'आपके आगमन की प्रतीक्षा रहेगी।';
+      rf.hidden = true; thx.hidden = false; thx.scrollIntoView({block:'center', behavior:'smooth'});
+    })
+    .catch(() => { el('rsErr').textContent = 'उत्तर नहीं भेजा जा सका। कृपया इंटरनेट जाँचकर फिर से भेजें।'; })
+    .finally(() => { rsB.disabled = false; rsB.querySelector('span').textContent = 'उत्तर भेजें'; });
 });
+el('again').addEventListener('click', () => { rf.reset(); upd(); thx.hidden = true; rf.hidden = false; el('rN').focus(); });
 
 /* ---------- reveal on scroll ---------- */
 const io = new IntersectionObserver(es => es.forEach(x => { if (x.isIntersecting){ x.target.classList.add('in'); io.unobserve(x.target); } }), {threshold:.15});
